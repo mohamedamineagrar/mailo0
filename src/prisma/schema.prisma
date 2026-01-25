@@ -1,0 +1,24 @@
+// schema.prisma
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL") 
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Email {
+  id                 String   @id @default(uuid())
+  emailId            String
+  subject            String
+  content            String
+  label              String
+  isCorrect          Boolean?
+  previousPrediction String?   // facultatif
+  timestamp          DateTime @default(now())
+
+  createdAt          DateTime @default(now())
+}
+
