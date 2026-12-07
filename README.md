@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Mailo
 
-## Getting Started
+Mailo is an NLP email-classification prototype. It reads Gmail messages through Google OAuth, sends email text to a Flask prediction service, and displays predicted categories in a Next.js dashboard. The dashboard also exports classification results to CSV.
 
-First, run the development server:
+## Project structure
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- [Next.js dashboard](src/app/page.tsx) displays messages and classification results.
+- [Gmail API routes](src/app/api/gmail) fetch mail using the Gmail read-only scope.
+- [Prediction proxy](src/app/api/predict/route.js) forwards requests to Flask on port `5000`.
+- [Flask service](src/flask-api/app3.py) loads the classifier and returns predictions.
+
+## Local setup
+
+Create a Google OAuth client, enable the Gmail API, and register `http://localhost:3000/api/auth/callback/google` as an authorized redirect URI. Create a root `.env.local` file with these settings:
+
+```dotenv
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+NEXTAUTH_URL=http://localhost:3000
+NEXTAUTH_SECRET=your_generated_session_secret
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Install the frontend dependencies and start Next.js:
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```bash
+npm ci
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open [localhost:3000](http://localhost:3000).
 
-## Learn More
+## Classifier setup
 
-To learn more about Next.js, take a look at the following resources:
+The Flask service expects `src/flask-api/model/email_classification_bert.pkl`, which is missing from the repository. The repository contains a differently named model artifact. Predictions require the matching trained pipeline and a Python environment compatible with it.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+With that pipeline and environment available, run `python src/flask-api/app3.py` from the repository root. The service imports Flask, Flask-CORS, joblib, pandas, scikit-learn, Sentence Transformers, and Unidecode.
